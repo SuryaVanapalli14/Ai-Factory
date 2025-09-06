@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            margin: 0;
+            margin-left: 10px;
+        }
+        
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            flex: 1;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-top: 0;
+            margin-bottom: 5px;
+            text-align: left;
+        }
+        
+        .card .subtitle {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .upload-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+        }
+
+        .upload-area:hover {
+            border-color: #9ca3af;
+            background-color: #f9fafb;
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: #d1d5db;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+        .upload-btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .upload-btn {
+            padding: 10px 20px;
+            border-radius: 9999px;
+            font-weight: 600;
+            color: #1d4ed8;
+            background-color: #e0f2fe;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        .upload-btn:hover {
+            background-color: #bfdbfe;
+        }
+
+        .analyze-btn {
+            padding: 1rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: #1d4ed8;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .analyze-btn:hover {
+            background-color: #1e40af;
+        }
+        .analyze-btn:active {
+            transform: scale(0.98);
+        }
+        .analyze-btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #media-preview-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #image-preview, #video-preview {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        #preview-text {
+            color: #9ca3af;
+        }
+
+        .analysis-card {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        #result-container {
+            text-align: left;
+        }
+
+        .verdict-real {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .verdict-fake {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        #analysis-text {
+            white-space: pre-wrap;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+        
+        .history-card {
+            flex-direction: column;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .history-item-container {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background-color: #f9fafb;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        
+        .history-item-details {
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+            text-align: left;
+            display: none; /* Initially hidden */
+        }
+        
+        .history-item-details.show {
+            display: block;
+        }
+        
+        .history-item-details p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        .history-item:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .history-item p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+        
+        .history-item .timestamp {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .error-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: left;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <i class="fas fa-search-plus" style="font-size: 2rem; color: #1d4ed8;"></i>
+        <h1>Deepfake Detective</h1>
+    </div>
+
+    <div class="main-container">
+        <!-- Upload Card -->
+        <div class="card">
+            <h2>Upload Media</h2>
+            <p class="subtitle">Drag & drop a file or click to select one.</p>
+            
+            <div class="upload-area" id="upload-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p id="upload-text">Drag & drop or click to upload</p>
+                <input type="file" id="file-input" accept="image/*, video/*" style="display: none;">
+            </div>
+            
+            <button class="analyze-btn" id="analyze-btn" disabled>
+                Analyze File
+            </button>
+        </div>
+
+        <!-- Analysis Card -->
+        <div class="card analysis-card">
+            <h2>Analysis Result</h2>
+            <p class="subtitle">The verdict on your uploaded media.</p>
+            
+            <div id="media-preview-container" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <img id="image-preview" alt="Media Preview" style="display: none;">
+                <video id="video-preview" controls muted style="display: none;"></video>
+                <span id="preview-text">Upload a file and click analyze.</span>
+            </div>
+
+            <div id="loading-spinner" style="display: none; justify-content: center; padding-top: 1rem;">
+                <div class="spinner"></div>
+            </div>
+            
+            <div id="error-message" class="error-message" style="display: none;"></div>
+
+            <div id="result-container" style="display: none;">
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-top: 0;">Analysis Result:</h3>
+                <p id="verdict" style="font-size: 2rem; font-weight: 800; margin: 0;"></p>
+                <p id="analysis-text" style="white-space: pre-wrap; color: #374151; margin-top: 10px;"></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- History Card -->
+    <div class="main-container">
+        <div class="card history-card">
+            <h2>Analysis History</h2>
+            <p class="subtitle">Here are the results of your analyses.</p>
+            <div id="history-list">
+                <p style="text-align: center; color: #6b7280; margin-top: 20px;" id="history-message">Loading history...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"></script>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

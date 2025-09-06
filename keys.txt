@@ -1,0 +1,22 @@
+        const API_KEY = "AIzaSyCD2NCNk5rFVnH2oczZcQTfOIZgtfVQ7iY"; // Your Gemini API Key
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJWHQSMlIoVk_tyxYdQTn7S6k-P82Ocms",
+            authDomain: "deepfake-detection-c39ce.firebaseapp.com",
+            projectId: "deepfake-detection-c39ce",
+            storageBucket: "deepfake-detection-c39ce.firebasestorage.app",
+            messagingSenderId: "67714846633",
+            appId: "1:67714846633:web:a8b7cabee154a9c94fbeb8",
+            measurementId: "G-86KK7SFFR9"
+        };
+
+
+        const prompt = `You are a forensic analyst specializing in deepfake detection. 
+                        Examine the provided image and run a clear, detailed analysis of whether it is real or a deepfake but do not give out the analysis done as a reply, just provide deepfaked or real that's it.
+                        Your analysis should focus on the following points:
+                        - Give a single worded final answer only(The most important one).
+                        - Subtle inconsistencies in the skin texture (e.g., blurriness, "plastic" appearance).
+                        - Unnatural lighting and shadows that don't match the scene.
+                        - Artifacts or distortions around the eyes, hands, or other fine details.
+                        - General image quality and any signs of digital manipulation.
+                        - Based on your findings, provide a straight final verdict as : "Real" or "Likely Deepfake".
+                        `;
